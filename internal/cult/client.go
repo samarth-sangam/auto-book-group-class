@@ -1,8 +1,3 @@
-// Package cult talks to cult.fit's (unofficial, undocumented) web API.
-//
-// Everything that may break when cult changes their API lives in this file:
-// the URLs, the auth headers and the JSON shapes. Run the app with -debug to
-// see raw responses and adjust.
 package cult
 
 import (
@@ -21,27 +16,24 @@ import (
 
 const defaultBaseURL = "https://next.cult.fit"
 
-// Class is one bookable class slot.
 type Class struct {
 	ID             string
 	Workout        string
-	Date           string // YYYY-MM-DD
-	StartTime      string // HH:MM
+	Date           string
+	StartTime      string
 	CenterID       string
 	AvailableSeats int
 	State          string
 }
 
-// Client is a minimal cult.fit API client.
 type Client struct {
 	http    *http.Client
 	baseURL string
-	cookie  string // full Cookie header copied from a logged-in browser
-	apiKey  string // optional "apikey" header seen in browser requests
+	cookie  string
+	apiKey  string
 	debug   bool
 }
 
-// New builds a client. cookie is required; apiKey and baseURL are optional.
 func New(cookie, apiKey, baseURL string, debug bool) *Client {
 	if baseURL == "" {
 		baseURL = defaultBaseURL
@@ -76,7 +68,7 @@ func (c *Client) do(ctx context.Context, method, path string, q url.Values, body
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36")
-	req.Header.Set("x-source-app", "janus-next") // sent by next.cult.fit's own frontend
+	req.Header.Set("x-source-app", "janus-next")
 	if c.apiKey != "" {
 		req.Header.Set("apikey", c.apiKey)
 	}
@@ -102,8 +94,6 @@ func (c *Client) do(ctx context.Context, method, path string, q url.Values, body
 	return data, nil
 }
 
-// classesResponse mirrors the listing endpoint (verified against a real
-// response). Classes are nested: date -> time slot -> centre -> classes.
 type classesResponse struct {
 	Data struct {
 		ClassByDateMap map[string]struct {
@@ -112,7 +102,7 @@ type classesResponse struct {
 					Classes []struct {
 						ID             string      `json:"id"`
 						Date           string      `json:"date"`
-						StartTime      string      `json:"startTime"` // "HH:MM:SS"
+						StartTime      string      `json:"startTime"`
 						WorkoutName    string      `json:"workoutName"`
 						AvailableSeats int         `json:"availableSeats"`
 						State          string      `json:"state"`
@@ -124,7 +114,6 @@ type classesResponse struct {
 	} `json:"data"`
 }
 
-// ListClasses returns every class listed for the centre.
 func (c *Client) ListClasses(ctx context.Context, centerID string) ([]Class, error) {
 	q := url.Values{"centerId": {centerID}}
 	data, err := c.getWithRetry(ctx, "/fitness/classes", q)
@@ -160,10 +149,7 @@ func (c *Client) ListClasses(ctx context.Context, centerID string) ([]Class, err
 	return out, nil
 }
 
-// Book books the class with the given ID.
 func (c *Client) Book(ctx context.Context, classID string) error {
-	// Payload copied from the browser's own request. operatingSystemVersion is
-	// whatever the web app sends; it looks like a fixed value.
 	body := map[string]string{
 		"classId":                classID,
 		"operatingSystemVersion": "14",
@@ -173,8 +159,6 @@ func (c *Client) Book(ctx context.Context, classID string) error {
 	return err
 }
 
-// statusError is returned for non-2xx responses so callers can tell 5xx
-// (worth retrying) from 4xx (not).
 type statusError struct {
 	Method, Path string
 	Code         int
@@ -185,8 +169,6 @@ func (e *statusError) Error() string {
 	return fmt.Sprintf("%s %s: HTTP %d: %s", e.Method, e.Path, e.Code, e.Body)
 }
 
-// getWithRetry retries GETs that fail with a 5xx (cult/Cloudflare blips).
-// It must not be used for the booking POST: a retry could double-book.
 func (c *Client) getWithRetry(ctx context.Context, path string, q url.Values) ([]byte, error) {
 	const attempts = 4
 	delay := 2 * time.Second

@@ -1,6 +1,3 @@
-// Command booker books your preferred cult.fit classes for tomorrow (or
-// whatever daysAhead says). It runs once and exits; a scheduler (GitHub
-// Actions) calls it every night.
 package main
 
 import (
@@ -83,7 +80,7 @@ func run(prefsPath string, dryRun, debug bool) error {
 		log.Printf("BOOKED: %s %s %s (id %s)", c.Workout, c.Date, c.StartTime, c.ID)
 	}
 	if failed > 0 {
-		return fmt.Errorf("%d booking(s) did not succeed", failed) // non-zero exit => GitHub emails you
+		return fmt.Errorf("%d booking(s) did not succeed", failed)
 	}
 	return nil
 }

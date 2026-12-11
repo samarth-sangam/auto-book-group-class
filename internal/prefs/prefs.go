@@ -1,4 +1,3 @@
-// Package prefs loads which classes you want booked.
 package prefs
 
 import (
@@ -9,21 +8,18 @@ import (
 	"time"
 )
 
-// Preference describes one class you'd like on a given weekday.
 type Preference struct {
-	Weekday string `json:"weekday"` // "Monday" ... "Sunday"
-	Time    string `json:"time"`    // 24h "HH:MM", e.g. "07:00"
-	Workout string `json:"workout"` // substring match, case-insensitive, e.g. "HRX"
+	Weekday string `json:"weekday"`
+	Time    string `json:"time"`
+	Workout string `json:"workout"`
 }
 
-// File is the top-level shape of preferences.json.
 type File struct {
 	CenterID  string       `json:"centerId"`
-	DaysAhead int          `json:"daysAhead"` // how far ahead classes open for booking
+	DaysAhead int          `json:"daysAhead"`
 	Classes   []Preference `json:"classes"`
 }
 
-// Load reads and validates a preferences file.
 func Load(path string) (*File, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -53,7 +49,6 @@ var weekdays = map[string]time.Weekday{
 	"friday": time.Friday, "saturday": time.Saturday,
 }
 
-// ForDay returns the preferences that apply to the given weekday.
 func (f *File) ForDay(d time.Weekday) []Preference {
 	var out []Preference
 	for _, c := range f.Classes {

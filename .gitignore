@@ -1,4 +1,5 @@
 .env
 /booker
-.claude/
+.claude/*
+!.claude/skills/
 .mcp.json

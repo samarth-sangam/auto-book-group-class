@@ -1,0 +1,38 @@
+name: Book cult classes
+description: Build the booker, wait until booking opens, then book.
+
+inputs:
+  at:
+    description: IST time (HH:MM) to wait for before booking. Empty books right away.
+    required: false
+    default: ""
+  cult-cookie:
+    description: CULT_COOKIE secret.
+    required: true
+  cult-api-key:
+    description: CULT_API_KEY secret.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: go build -o booker ./cmd/booker
+    - name: Wait until booking opens
+      shell: bash
+      env:
+        AT: ${{ inputs.at }}
+      run: |
+        [ -z "$AT" ] && exit 0
+        target=$(TZ=Asia/Kolkata date -d "today $AT" +%s)
+        wait=$(( target - $(date +%s) ))
+        if [ "$wait" -gt 0 ] && [ "$wait" -le 10800 ]; then
+          echo "Waiting ${wait}s until $AT IST"
+          sleep "$wait"
+        fi
+    - shell: bash
+      run: ./booker
+      env:
+        CULT_COOKIE: ${{ inputs.cult-cookie }}
+        CULT_API_KEY: ${{ inputs.cult-api-key }}

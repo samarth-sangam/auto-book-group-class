@@ -2,11 +2,14 @@
 
 A small Go program that books your cult.fit classes. GitHub Actions runs it every day at 10 PM IST, which is free.
 
-## Layout (read in this order if you're learning Go)
+## Layout
 - `cmd/booker/main.go`: entry point. It reads flags and env, then loops over wanted classes.
 - `internal/prefs`: loads `preferences.json` (JSON decoding, validation, `time`).
 - `internal/cult/client.go`: the HTTP client (`net/http`, contexts, JSON). **The only file that breaks if cult changes its API.**
 - `internal/cult/match.go` + `match_test.go`: pure logic with a table-driven test.
+- `tools/commentratchet`: the CI check that bans code comments (see below).
+- `.comment-baseline`: how many comment lines each file may still have.
+- `docs/ADR.md`: the design decisions, which used to be code comments.
 
 ## Run locally
 ```
@@ -15,6 +18,17 @@ go run ./cmd/booker -dry-run -debug   # see raw API responses, books nothing
 go run ./cmd/booker                   # really book
 go test ./...
 ```
+
+## No code comments
+Go and YAML files carry no comments: names and tests say what the code does, and non-obvious decisions go in `docs/ADR.md`. CI enforces this with a ratchet, so existing comments can only go down.
+
+```
+go run ./tools/commentratchet           # the CI check: fails if any file has more comment lines than allowed
+go run ./tools/commentratchet -report   # list comment lines per file
+go run ./tools/commentratchet -update   # after removing comments, lower .comment-baseline to match
+```
+
+`.comment-baseline` has one `<count> <path>` line per file that is still allowed comments. A file not listed there may have none. An empty baseline means no comments anywhere. `-update` only lowers the counts and fails if a file is over its limit, so commit `.comment-baseline` together with the change that removed the comments. To clean up comments, run the `/delete-comment` skill in Claude Code.
 
 ## Getting CULT_COOKIE
 1. Log in at cult.fit in Chrome and open DevTools, then the Network tab.
