@@ -49,7 +49,14 @@ func run(prefsPath string, dryRun, debug bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
-	client := cult.New(cookie, os.Getenv("CULT_API_KEY"), os.Getenv("CULT_BASE_URL"), debug)
+	client := cult.New(cult.Config{
+		Cookie:      cookie,
+		APIKey:      os.Getenv("CULT_API_KEY"),
+		BaseURL:     os.Getenv("CULT_BASE_URL"),
+		ClassesPath: os.Getenv("CULT_CLASSES_PATH"),
+		BookPath:    os.Getenv("CULT_BOOK_PATH"),
+		Debug:       debug,
+	})
 	classes, err := client.ListClasses(ctx, p.CenterID)
 	if err != nil {
 		return err

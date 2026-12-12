@@ -21,6 +21,10 @@ jobs:
   book_1:
     runs-on: ubuntu-latest
     environment: prod_1
+    env:
+      CULT_BASE_URL: ${{ vars.CULT_BASE_URL }}
+      CULT_CLASSES_PATH: ${{ vars.CULT_CLASSES_PATH }}
+      CULT_BOOK_PATH: ${{ vars.CULT_BOOK_PATH }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,6 +37,10 @@ jobs:
   book_2:
     runs-on: ubuntu-latest
     environment: prod_2
+    env:
+      CULT_BASE_URL: ${{ vars.CULT_BASE_URL }}
+      CULT_CLASSES_PATH: ${{ vars.CULT_CLASSES_PATH }}
+      CULT_BOOK_PATH: ${{ vars.CULT_BOOK_PATH }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -14,7 +14,20 @@ import (
 	"time"
 )
 
-const defaultBaseURL = "https://next.cult.fit"
+const (
+	defaultBaseURL     = "https://www.cult.fit"
+	defaultClassesPath = "/janus-next-api/fitness/classes"
+	defaultBookPath    = "/janus-next-api/fitness/class-book"
+)
+
+type Config struct {
+	Cookie      string
+	APIKey      string
+	BaseURL     string
+	ClassesPath string
+	BookPath    string
+	Debug       bool
+}
 
 type Class struct {
 	ID             string
@@ -27,24 +40,32 @@ type Class struct {
 }
 
 type Client struct {
-	http    *http.Client
-	baseURL string
-	cookie  string
-	apiKey  string
-	debug   bool
+	http        *http.Client
+	baseURL     string
+	classesPath string
+	bookPath    string
+	cookie      string
+	apiKey      string
+	debug       bool
 }
 
-func New(cookie, apiKey, baseURL string, debug bool) *Client {
-	if baseURL == "" {
-		baseURL = defaultBaseURL
-	}
+func New(cfg Config) *Client {
 	return &Client{
-		http:    &http.Client{Timeout: 20 * time.Second},
-		baseURL: strings.TrimRight(baseURL, "/"),
-		cookie:  cookie,
-		apiKey:  apiKey,
-		debug:   debug,
+		http:        &http.Client{Timeout: 20 * time.Second},
+		baseURL:     strings.TrimRight(orDefault(cfg.BaseURL, defaultBaseURL), "/"),
+		classesPath: orDefault(cfg.ClassesPath, defaultClassesPath),
+		bookPath:    orDefault(cfg.BookPath, defaultBookPath),
+		cookie:      cfg.Cookie,
+		apiKey:      cfg.APIKey,
+		debug:       cfg.Debug,
 	}
+}
+
+func orDefault(v, def string) string {
+	if v == "" {
+		return def
+	}
+	return v
 }
 
 func (c *Client) do(ctx context.Context, method, path string, q url.Values, body any) ([]byte, error) {
@@ -116,7 +137,7 @@ type classesResponse struct {
 
 func (c *Client) ListClasses(ctx context.Context, centerID string) ([]Class, error) {
 	q := url.Values{"centerId": {centerID}}
-	data, err := c.getWithRetry(ctx, "/fitness/classes", q)
+	data, err := c.getWithRetry(ctx, c.classesPath, q)
 	if err != nil {
 		return nil, err
 	}
@@ -155,7 +176,7 @@ func (c *Client) Book(ctx context.Context, classID string) error {
 		"operatingSystemVersion": "14",
 		"productType":            "FITNESS",
 	}
-	_, err := c.do(ctx, http.MethodPost, "/fitness/class-book", nil, body)
+	_, err := c.do(ctx, http.MethodPost, strings.ReplaceAll(c.bookPath, "{id}", url.PathEscape(classID)), nil, body)
 	return err
 }
 

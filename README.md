@@ -32,7 +32,7 @@ go run ./tools/commentratchet -update   # after removing comments, lower .commen
 
 ## Getting CULT_COOKIE
 1. Log in at cult.fit in Chrome and open DevTools, then the Network tab.
-2. Click any request to `cult.fit/api/...`. Copy the whole `Cookie` request header value. If there is an `apikey` header, copy it too (`CULT_API_KEY`).
+2. Click any request to `cult.fit/janus-next-api/...`. Copy the whole `Cookie` request header value. If there is an `apikey` header, copy it too (`CULT_API_KEY`).
 3. Treat it like a password. It expires, so refresh it when the job starts failing with "session expired".
 
 ## Deploy (free)
@@ -41,8 +41,17 @@ go run ./tools/commentratchet -update   # after removing comments, lower .commen
 3. Edit `preferences.json` for weekday, time and workout.
 4. Actions tab, "Book cult classes", Run workflow to test it. After that it runs nightly.
 
+## Endpoint settings
+cult.fit moves its endpoints without notice. Override them with environment variables locally, or with repo variables (Settings, Secrets and variables, Actions, Variables) for the workflow. Leave one unset to use its default.
+
+| Variable | Default |
+| --- | --- |
+| `CULT_BASE_URL` | `https://www.cult.fit` |
+| `CULT_CLASSES_PATH` | `/janus-next-api/fitness/classes` |
+| `CULT_BOOK_PATH` | `/janus-next-api/fitness/class-book` (the class id goes in the request body; a `{id}` in the path is replaced by it too) |
+
 ## Caveats
-- cult.fit has no official API. Endpoints and JSON shapes in `client.go` come from community write-ups and are **unverified**. If `-dry-run -debug` shows a different shape, fix `classesResponse`, the paths, or the headers in that one file.
+- cult.fit has no official API. Endpoints and JSON shapes in `client.go` come from community write-ups and are **unverified**. If `-dry-run -debug` shows a different shape, fix `classesResponse` or the headers in `client.go`, or point the endpoint settings above at the new paths.
 - GitHub cron can start 5 to 30 minutes late, and it pauses scheduled workflows after 60 days of repo inactivity. Push a commit occasionally.
 - A failed run exits non-zero, so GitHub emails you.
 - Automating against a private API may violate cult.fit's ToS. Use at your own risk.

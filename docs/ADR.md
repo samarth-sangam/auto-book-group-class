@@ -40,7 +40,7 @@ Status: accepted
 ### Context
 
 cult.fit has no public API. The booker calls the same undocumented endpoints
-as the next.cult.fit website, and they can change without notice.
+as the www.cult.fit website (next.cult.fit now redirects there), and they can change without notice.
 
 ### Decision
 
